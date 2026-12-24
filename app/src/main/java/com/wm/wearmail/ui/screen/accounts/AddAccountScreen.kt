@@ -148,7 +148,7 @@ fun AddAccountScreen(
     CircularScreen {
         CircularSafeLazyColumn(
             state = listState,
-            contentPadding = PaddingValues(top = 30.dp, bottom = 30.dp),
+            contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp),
         ) {
             // 计数器：与 LazyColumn 真实 item 索引严格一致（CircularItem 依赖它算弦长）
             var index = 0

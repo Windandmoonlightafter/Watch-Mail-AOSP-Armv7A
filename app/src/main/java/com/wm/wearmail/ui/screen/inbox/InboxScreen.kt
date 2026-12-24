@@ -750,14 +750,14 @@ private fun ActionRow(
  *
  * 24dp 在本机密度下正好 48px，恰好等于需求要求的最小触控热区 —— 这是"不能再小"的下限。
  */
-/** 筛选器距表盘顶部的距离：避开 CircularScreen 的 TimeText 弧线文字 */
-private val FILTER_TOP_PADDING = 26.dp
+/** 方屏筛选器距顶部的距离：避开右上角时间条（不占垂直空间，仅留出安全间距） */
+private val FILTER_TOP_PADDING = 20.dp
 
-/** 顶部渐隐遮罩高度（筛选器上边距 26dp + 迷你筛选胶囊 24dp + 渐隐余量） */
-private val TOP_SCRIM_HEIGHT = 56.dp
+/** 顶部渐隐遮罩高度（筛选器上边距 20dp + 迷你筛选胶囊 24dp + 渐隐余量） */
+private val TOP_SCRIM_HEIGHT = 48.dp
 
-/** 底部渐隐遮罩高度，同时作为列表底部内边距（迷你主按钮 24dp + 下边距 22dp + 渐隐余量） */
-private val BOTTOM_SCRIM_HEIGHT = 54.dp
+/** 底部渐隐遮罩高度，同时作为列表底部内边距（迷你主按钮 24dp + 下边距 10dp + 渐隐余量） */
+private val BOTTOM_SCRIM_HEIGHT = 44.dp
 
 /**
  * 底部主按钮距表盘底部的距离。
@@ -767,4 +767,4 @@ private val BOTTOM_SCRIM_HEIGHT = 54.dp
  * （图标 12dp + 3dp + 文字约 48dp + 左右内边距 20dp ≈ 83dp）能完整放下并留 4dp 余量；
  * 再往下移圆弧就会切掉胶囊两端。
  */
-private val BOTTOM_BAR_PADDING = 22.dp
+private val BOTTOM_BAR_PADDING = 10.dp

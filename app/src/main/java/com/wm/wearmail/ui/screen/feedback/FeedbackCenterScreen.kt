@@ -91,7 +91,7 @@ fun FeedbackCenterScreen(
     CircularScreen {
         CircularSafeLazyColumn(
             state = listState,
-            contentPadding = PaddingValues(top = 30.dp, bottom = 30.dp),
+            contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp),
         ) {
             var index = 0
 

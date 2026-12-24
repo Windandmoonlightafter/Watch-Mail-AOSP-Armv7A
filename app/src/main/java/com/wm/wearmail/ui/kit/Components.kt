@@ -87,8 +87,11 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SwitchButtonDefaults
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
-import androidx.wear.compose.material3.TimeText
 import com.wm.wearmail.ui.theme.accountColor
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 图标集中定义。
@@ -159,17 +162,13 @@ object WearIcons {
 }
 
 /**
- * 页面根容器。
+ * 页面根容器（AOSP 方屏 / 320dpi 适配版）。
  *
- * 布局约定（466x466 圆形表盘）：
- * - 顶部弧形区：状态栏（[TimeText] 显示时间）；
- * - 中部圆形安全区：页面主体；
- * - 底部：由各页面自行放置主操作按钮（如「新建邮件」）。
- *
- * [TimeText] 使用铺满整屏的尺寸：Wear 的弧形文字布局需要以整个圆形表盘为
- * 参照系计算圆弧半径，若限制成小矩形会导致弧线错位。它只绘制顶部弧线、
- * 不消费触摸事件，因此不会遮挡主体内容的点击；主体内容请通过列表的
- * `contentPadding`（默认顶部 52dp）避开弧线区域。
+ * 与原圆形表盘版本的差异：
+ * - 不再使用 Wear OS 专属的弧形 [TimeText]（依赖 Wear 圆屏参照系，方屏会错位，
+ *   且 AOSP 系统无 Wear 共享库）；
+ * - 改为右上角轻量时间文字覆盖层，不消费触摸事件、不占据列表布局空间；
+ * - 根节点绘制不透明背景，避免覆盖层页面透出下层分页内容。
  */
 @Composable
 fun CircularScreen(
@@ -180,18 +179,37 @@ fun CircularScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            // 根节点必须自己绘制不透明背景。
-            // 分页页面背后是 Activity 的黑色窗口，所以"不画背景"看不出问题；
-            // 但详情/撰写/添加账户是画在分页**之上**的覆盖层，根节点一旦透明，
-            // 空白处就会直接透出下面的收件箱（曾经的缺陷）。
             .background(MaterialTheme.colorScheme.background),
     ) {
-        if (showTimeText) {
-            TimeText(modifier = Modifier.fillMaxSize())
-        }
         content()
+        if (showTimeText) {
+            SquareTimeText(modifier = Modifier.align(Alignment.TopEnd))
+        }
     }
 }
+
+/** 方屏顶部时间显示（标准 Android API，无 Wear OS 依赖） */
+@Composable
+private fun SquareTimeText(modifier: Modifier = Modifier) {
+    var timeLabel by remember { mutableStateOf(currentTimeLabel()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000L)
+            timeLabel = currentTimeLabel()
+        }
+    }
+    Text(
+        text = timeLabel,
+        modifier = modifier.padding(top = 3.dp, end = 6.dp),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+    )
+}
+
+private fun currentTimeLabel(): String = runCatching {
+    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+}.getOrDefault("")
 
 /** 账户标识圆点（列表项中标识邮件来源账户） */
 @Composable

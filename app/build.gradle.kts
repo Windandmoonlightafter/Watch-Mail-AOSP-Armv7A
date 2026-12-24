@@ -1,6 +1,10 @@
 // ============================================================================
-// app 模块构建脚本 —— Wear OS 邮箱客户端
-// 目标设备：466x466 圆形表盘，Wear OS 3.0+（API 30+）
+// app 模块构建脚本 —— 腕邮 WearMail（方屏 / Android 8.1 / ARMv7A 适配版）
+// 目标设备：方形屏幕、320dpi、Android 8.1（API 27）、32 位 ARMv7A
+// 适配说明：
+//   - minSdk/targetSdk 27（Android 8.1），Java 8 + 核心库脱糖
+//   - abiFilters 仅保留 armeabi-v7a，产出纯 32 位 APK
+//   - UI 由圆形表盘几何改为方屏安全边距，见 ui/kit/CircularMetrics.kt
 // ============================================================================
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -16,11 +20,14 @@ android {
 
     defaultConfig {
         applicationId = "com.wm.wearmail"
-        // Wear OS 3.0（API 30）起步：可覆盖绝大多数在售智能手表
-        minSdk = 30
-        targetSdk = 35
-        versionCode = 8
-        versionName = "1.2.6"
+        // 适配 Android 8.1（API 27）方屏手表；仅构建 32 位 ARMv7A 原生库
+        minSdk = 27
+        targetSdk = 27
+        versionCode = 9
+        versionName = "1.2.6-armv7a-sq320"
+        ndk {
+            abiFilters += "armeabi-v7a"
+        }
 
         // Microsoft (Outlook) OAuth2 客户端 ID。
         // 优先级：手表「设置 → Outlook OAuth2」里填写的值 > 这里注入的默认值。
@@ -84,8 +91,10 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        // Android 8.1 仅支持 Java 8 字节码；开启核心库脱糖以兼容 java.time 等 API
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures {
@@ -123,7 +132,7 @@ android {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+        jvmTarget.set(JvmTarget.JVM_1_8)
         // 统一开启常用实验性 API 的 opt-in，降低调用处噪音；
         // 业务代码仍建议在文件内显式标注 @OptIn 以便审查。
         freeCompilerArgs.addAll(
@@ -135,6 +144,9 @@ kotlin {
 }
 
 dependencies {
+    // ---------- Android 8.1 核心库脱糖（java.time 等 API 向下兼容） ----------
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+
     // ---------- AndroidX 基础 ----------
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -299,7 +299,7 @@ private fun DetailMessageList(
         state = listState,
         // 上下内边距：顶部让开返回按钮，底部必须不小于固定操作栏占用的高度
         // （48dp 按钮 + 42dp 底边距 = 90dp），否则正文最后几行会被操作栏盖住。
-        contentPadding = PaddingValues(top = 64.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 64.dp),
         active = true,
         rotaryBus = rotaryBus,
     ) {
@@ -547,24 +547,17 @@ private fun splitBody(body: String?): List<String> {
     }
 }
 
-/** 返回按钮距表盘左上边缘的距离（46dp ≈ 92px，落点在安全圆内） */
-private val BACK_BUTTON_PADDING = 46.dp
+/** 方屏返回按钮距左上边缘的距离（8dp = 16px @320dpi） */
+private val BACK_BUTTON_PADDING = 8.dp
 
-/**
- * 操作栏距表盘底部的距离。
- *
- * 操作栏是「回复 / 删除 / 已读」三个 48dp 图标按钮，共宽 144dp。
- * 底边距 42dp 时按钮底边位于 y = 233 − 42 = 191dp（382px），
- * 该处可用弦长 `2·√(210² − 149²) ≈ 296px ≈ 148dp`，刚好容纳 144dp 而不碰圆弧。
- * 原值 54dp 会让操作栏明显浮在半空（离底 54dp），因此下调到几何允许的下限附近。
- */
-private val ACTION_BAR_BOTTOM_PADDING = 42.dp
+/** 方屏操作栏距底部的距离（8dp = 16px @320dpi） */
+private val ACTION_BAR_BOTTOM_PADDING = 8.dp
 
-/** 操作栏渐变遮罩高度（操作栏 48dp + 下边距 42dp + 渐隐余量） */
-private val ACTION_BAR_SCRIM_HEIGHT = 96.dp
+/** 操作栏渐变遮罩高度（操作栏 48dp + 下边距 8dp + 渐隐余量） */
+private val ACTION_BAR_SCRIM_HEIGHT = 64.dp
 
-/** 「HTML / 纯文本」切换胶囊的位置：与返回按钮同一安全位置（右上角镜像，仍在安全圆内） */
-private val HTML_TOGGLE_PADDING = 46.dp
+/** 「HTML / 纯文本」切换胶囊：置于右上角时间条下方，避免与状态时间重叠 */
+private val HTML_TOGGLE_PADDING = 24.dp
 
 /**
  * HTML 正文视图（仅在设置开启「渲染 HTML 邮件」且取到 HTML 时使用）。

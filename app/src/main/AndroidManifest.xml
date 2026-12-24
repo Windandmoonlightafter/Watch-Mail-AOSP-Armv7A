@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  应用清单：Wear OS 独立应用
-  - uses-feature type.watch：声明仅面向手表
-  - standalone=true：无需手机端配套应用即可独立运行
-  - windowSwipeToDismiss=false（见 themes.xml）：禁用系统「右滑退出」，
-    避免与「右滑进入设置」的应用内手势冲突
+  应用清单：AOSP 方屏智能手表独立应用（Android 8.1 / ARMv7A 适配版）
+  - 不声明 android.hardware.type.watch 为必需：AOSP 手表不提供 Wear OS 特性声明，
+    required=true 会导致 PackageManager 拒绝安装；
+  - 不依赖 com.google.android.wearable 共享库与 Wear OS 系统服务；
+  - 表冠旋转输入为可选硬件，缺失时仍可正常触摸操作。
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 手表专属：应用只应安装在 Wear 设备上 -->
+    <!-- AOSP 手表可能不声明该特性，因此设为非必需以确保可安装 -->
     <uses-feature
         android:name="android.hardware.type.watch"
-        android:required="true" />
+        android:required="false" />
 
     <!-- 表冠（旋转输入）为可选硬件，缺失时应用仍可正常使用 -->
     <uses-feature
@@ -46,14 +46,7 @@
           邮件协议本身始终走 SSL/TLS 加密通道，不依赖该开关。
         -->
 
-        <!-- 声明可选的 Wear 共享库；缺失时不影响独立运行 -->
-        <uses-library
-            android:name="com.google.android.wearable"
-            android:required="false" />
-
-        <meta-data
-            android:name="com.google.android.wearable.standalone"
-            android:value="true" />
+        <!-- 已移除 Wear OS 专属 uses-library / standalone 声明：目标为 AOSP 系统 -->
 
         <activity
             android:name=".MainActivity"
