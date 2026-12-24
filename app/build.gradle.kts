@@ -86,7 +86,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // 无自定义 keystore 时使用 AGP 默认调试签名，确保 release 产物可直接安装到手表
             if (hasLocalKeystore) signingConfig = signingConfigs.getByName("wearMailLocal")
+            else signingConfig = signingConfigs.getByName("debug")
         }
     }
 
