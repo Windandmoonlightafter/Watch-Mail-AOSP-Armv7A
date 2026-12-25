@@ -1,7 +1,10 @@
 package com.wm.wearmail.ui.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
@@ -80,8 +83,18 @@ private val WearMailDarkScheme: ColorScheme = ColorScheme(
  * 排版（Typography）沿用 Wear Material3 默认值：其字号阶梯本身即为圆形表盘
  * 设计（bodyMedium 14sp 为最小正文字号，满足「字体最小不低于 14px」的要求），
  * 需要更大字号时在组件上显式覆盖 fontSize 即可。
+ *
+ * 小天才 Z7 为 1.6 英寸方屏（320dpi，约 180x180dp），比原 466px 圆屏的
+ * 逻辑尺寸更紧凑，因此按 0.90 倍等比缩放密度：字号、间距、图标、触控区
+ * 一起小幅收紧，不逐个改页面常量，保证整体视觉比例一致。
  */
+private const val UI_SCALE = 0.90f
+
 @Composable
 fun WearMailTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = WearMailDarkScheme, content = content)
+    val density = LocalDensity.current
+    val scaled = Density(density.density * UI_SCALE, density.fontScale)
+    CompositionLocalProvider(LocalDensity provides scaled) {
+        MaterialTheme(colorScheme = WearMailDarkScheme, content = content)
+    }
 }

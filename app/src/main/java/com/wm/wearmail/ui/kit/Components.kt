@@ -22,10 +22,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -60,6 +64,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +78,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -90,6 +96,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
 import com.wm.wearmail.ui.theme.accountColor
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -180,6 +187,9 @@ fun CircularScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
+            // 软键盘弹出时收缩内容区，使表单不被输入法覆盖；
+            // adjustResize 下 insets 已被窗口消费，imePadding 为 0，不会重复扣减
+            .imePadding()
             .background(MaterialTheme.colorScheme.background),
     ) {
         content()
@@ -774,6 +784,7 @@ fun SettingsActionRow(
  * - 支持 Android 系统键盘与语音输入（Wear OS 3+ 由系统弹出）；
  * - 通过 [keyboardType] 切换邮箱/数字键盘，减少输入成本。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WearTextField(
     value: String,
@@ -788,10 +799,24 @@ fun WearTextField(
     onImeAction: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(bringIntoViewRequester)
+            // 输入框位于 LazyColumn 中，获得焦点后主动滚入可见区，
+            // 避免全屏输入法弹出时输入框仍停留在被遮挡的位置
+            .onFocusChanged { state ->
+                if (state.isFocused) {
+                    scope.launch {
+                        delay(200L)
+                        bringIntoViewRequester.bringIntoView()
+                    }
+                }
+            },
         enabled = enabled,
         singleLine = singleLine,
         maxLines = maxLines,

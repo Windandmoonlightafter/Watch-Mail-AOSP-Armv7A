@@ -4,12 +4,12 @@
       AOSP 方屏手表主题（Android 8.1 / 320dpi）：
       - 纯黑背景：OLED 省电，适配方屏矩形视口
       - 移除 Wear OS 专属的 windowSwipeToDismiss 属性
-      - windowFullscreen=true：隐藏系统状态栏，让应用占满方形屏幕
+      - 不设置 windowFullscreen：Android 8.1 下 FULLSCREEN 标志会阻止
+        adjustResize 响应软键盘 insets，导致全屏输入法弹出时输入框被遮挡且无法同步
     -->
     <style name="Theme.WearMail" parent="@android:style/Theme.DeviceDefault">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
         <item name="android:colorBackground">@android:color/black</item>
     </style>
 </resources>
