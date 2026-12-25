@@ -2,7 +2,7 @@
 
 # 腕邮 WearMail · AOSP 方屏适配版
 
-**面向 Android 8.1 / ARMv7A 32 位 / 方形屏幕 320dpi 手表（小天才 Z7 · 骁龙 Wear 4100）的适配版本**
+**面向 Android 8.1 / ARMv7A 32 位 / 方形屏幕 320dpi AOSP 智能手表的适配版本**
 
 多账户统一收件箱 · IMAP 收信 · SMTP 发信 · 新邮件通知 · 手机扫码配置 · Outlook OAuth2
 
@@ -25,6 +25,10 @@
 
 > 上游的 `docs/` 目录（`TECHNICAL.md` / `ARCHITECTURE.md` / `UI_SPEC.md` / `TESTING.md`）描述的是圆屏 Wear OS 版设计，涉及屏幕尺寸、圆屏留白与 Wear OS 特性的部分请以本 README 为准。
 
+## AI 参与声明
+
+本适配分支自 fork 之后的**全部具体代码改动、依赖兼容性核查、APK 编译与签名、单元测试执行、说明文档撰写，以及 GitHub 仓库的创建、推送与可见性管理，均由 AI 助手（WorkBuddy）全程完成**。仓库所有者负责提出适配需求、提供目标设备参数并在实际手表上验证安装与登录效果；本项目未经过人工逐行代码审查或商业级真机测试，使用前请自行评估。
+
 ## 核心功能（沿用上游）
 
 - **多账户统一收件箱**：Gmail / Outlook / QQ / 163 等预设加自定义服务器，IMAP 收信、SMTP 发信，按时间倒序合并展示（账户筛选、未读标记、下拉刷新）；
@@ -37,14 +41,12 @@
 
 | 项目 | 参数 |
 |---|---|
-| 设备 | 小天才 Z7（儿童电话手表） |
-| SoC | 高通骁龙 Wear 4100（SDM429w / SDA429w，四核 Cortex-A53，ARMv8-A） |
 | 系统 | Android 8.1（API 27）定制 AOSP，**32 位用户态**（非 Wear OS） |
 | 指令集 | **ARMv7A / armeabi-v7a** |
 | 屏幕 | 1.6 英寸**方形** AMOLED，320dpi（约 360 × 360 px ≈ 180 × 180 dp） |
 | 内存 | 1 GB RAM + 32 GB ROM |
 
-> 说明：Wear 4100 的 CPU 硬件支持 AArch64，但 Z7 出厂系统运行在 32 位用户态，因此应用必须编译为 `armeabi-v7a`。这不是硬件限制，而是系统构建选择。
+> 说明：本项目面向 32 位用户态系统编译，仅产出 `armeabi-v7a` 单 ABI 包；若后续用于 64 位用户态设备，可按需放开 `arm64-v8a`。
 
 ## 适配改动一览
 
@@ -97,7 +99,7 @@ export ANDROID_HOME=/path/to/android-sdk
 
 ## 已知限制
 
-- **未在真机完成全量验证**：代码已通过编译、R8 优化与单元测试，但方屏布局与输入法联动效果需以 Z7 实机为准。
+- **未在真机完成全量验证**：代码已通过编译、R8 优化与单元测试，但方屏布局与输入法联动效果需以目标设备实机为准。
 - **全屏定制输入法**：若设备输入法完全覆盖屏幕且不向系统上报软键盘高度（IME insets），应用可做到获焦自动上移，但无法强制改变输入法行为；遇到遮挡时可换用非全屏输入法或关闭其全屏模式。
 - **AOSP 8.1 系统根证书较旧**：连接使用新证书链的邮件服务器可能出现 `PKIX path building failed` / `Trust anchor for certification path not found`，需更新系统 `ca-certificates` 或安装新根证书。
 - **应用内更新**：更新检查沿用上游的 GitHub Releases 逻辑，与本适配版的 ABI / API 不兼容，请勿通过应用内更新覆盖安装本版本。
@@ -143,4 +145,4 @@ Copyright (c) 2026 haloged
 
 ## 免责声明
 
-本项目为个人独立实现的适配版本，与 Microsoft、Google、小天才等厂商无任何关联；Outlook、Wear OS、Android 等名称与商标归各自所有者。请自行确认你的邮箱服务商条款允许第三方客户端通过 IMAP/SMTP 访问。
+本项目为基于上游开源项目独立实现的适配版本，与 Microsoft、Google 及任何硬件厂商无任何关联；Outlook、Wear OS、Android 等名称与商标归各自所有者。请自行确认你的邮箱服务商条款允许第三方客户端通过 IMAP/SMTP 访问。
